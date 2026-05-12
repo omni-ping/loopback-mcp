@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Package metadata tests — DW-3.1, DW-3.5, DW-3.6, DW-3.9
+// Plugin structure tests — validates Claude Code plugin format
 // ---------------------------------------------------------------------------
 
 import { describe, it, expect } from 'vitest';
@@ -8,109 +8,144 @@ import * as path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-function readPackageJson(): Record<string, unknown> {
-  const content = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8');
+function readJson(relPath: string): Record<string, unknown> {
+  const content = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
   return JSON.parse(content) as Record<string, unknown>;
 }
 
 // ---------------------------------------------------------------------------
-// DW-3.1: package named loopback-mcp
+// plugin.json
 // ---------------------------------------------------------------------------
 
-describe('test_DW_3_1_package_json_name', () => {
-  it('package name is loopback-mcp', () => {
-    const pkg = readPackageJson();
+describe('plugin.json', () => {
+  it('exists at .claude-plugin/plugin.json', () => {
+    expect(fs.existsSync(path.join(ROOT, '.claude-plugin', 'plugin.json'))).toBe(true);
+  });
+
+  it('has name field', () => {
+    const plugin = readJson('.claude-plugin/plugin.json');
+    expect(plugin.name).toBe('loopback');
+  });
+
+  it('has mcpServers config', () => {
+    const plugin = readJson('.claude-plugin/plugin.json');
+    const servers = plugin.mcpServers as Record<string, unknown>;
+    expect(servers).toBeTruthy();
+    expect(servers.loopback).toBeTruthy();
+  });
+
+  it('mcpServers points to dist/cli.js', () => {
+    const plugin = readJson('.claude-plugin/plugin.json');
+    const servers = plugin.mcpServers as Record<string, Record<string, unknown>>;
+    const loopback = servers.loopback;
+    expect(loopback.command).toBe('node');
+    expect(loopback.args).toContain('${CLAUDE_PLUGIN_ROOT}/dist/cli.js');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// commands/
+// ---------------------------------------------------------------------------
+
+describe('commands', () => {
+  it('commands directory exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'commands'))).toBe(true);
+  });
+
+  it('setup.md exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'commands', 'setup.md'))).toBe(true);
+  });
+
+  it('login.md exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'commands', 'login.md'))).toBe(true);
+  });
+
+  it('logout.md exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'commands', 'logout.md'))).toBe(true);
+  });
+
+  it('loopback.md skill exists', () => {
+    expect(fs.existsSync(path.join(ROOT, 'commands', 'loopback.md'))).toBe(true);
+  });
+
+  it('loopback.md contains workflow guidance (not just tool catalog)', () => {
+    const content = fs.readFileSync(path.join(ROOT, 'commands', 'loopback.md'), 'utf8');
+    expect(content).toMatch(/search before creating/i);
+    expect(content).toMatch(/gotcha/i);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// package.json — no npm-publish artifacts
+// ---------------------------------------------------------------------------
+
+describe('package.json', () => {
+  it('name is loopback-mcp', () => {
+    const pkg = readJson('package.json');
     expect(pkg.name).toBe('loopback-mcp');
   });
 
-  it('package has bin field pointing to loopback-mcp', () => {
-    const pkg = readPackageJson();
-    expect(pkg.bin).toBeTruthy();
-    const bin = pkg.bin as Record<string, string>;
-    expect(bin['loopback-mcp']).toBeTruthy();
+  it('is private (not published to npm)', () => {
+    const pkg = readJson('package.json');
+    expect(pkg.private).toBe(true);
   });
 
-  it('package has files field', () => {
-    const pkg = readPackageJson();
-    expect(Array.isArray(pkg.files)).toBe(true);
-    const files = pkg.files as string[];
-    expect(files).toContain('dist');
-  });
-});
-
-// ---------------------------------------------------------------------------
-// DW-3.9: publish-ready package
-// ---------------------------------------------------------------------------
-
-describe('test_DW_3_9_package_json_publish_ready', () => {
-  it('has version field', () => {
-    const pkg = readPackageJson();
-    expect(typeof pkg.version).toBe('string');
-    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+/);
+  it('has no bin field', () => {
+    const pkg = readJson('package.json');
+    expect(pkg.bin).toBeUndefined();
   });
 
-  it('has main or exports field', () => {
-    const pkg = readPackageJson();
-    expect(pkg.main || pkg.exports).toBeTruthy();
+  it('has no files field', () => {
+    const pkg = readJson('package.json');
+    expect(pkg.files).toBeUndefined();
+  });
+
+  it('has no prepublishOnly script', () => {
+    const scripts = readJson('package.json').scripts as Record<string, string>;
+    expect(scripts.prepublishOnly).toBeUndefined();
   });
 
   it('has build script', () => {
-    const scripts = readPackageJson().scripts as Record<string, string>;
+    const scripts = readJson('package.json').scripts as Record<string, string>;
     expect(scripts.build).toBeTruthy();
   });
+});
 
-  it('has engines.node field', () => {
-    const pkg = readPackageJson();
-    expect((pkg.engines as Record<string, string> | undefined)?.node).toBeTruthy();
+// ---------------------------------------------------------------------------
+// old directories removed
+// ---------------------------------------------------------------------------
+
+describe('removed artifacts', () => {
+  it('skills/ directory does not exist', () => {
+    expect(fs.existsSync(path.join(ROOT, 'skills'))).toBe(false);
   });
 
-  it('skills directory exists', () => {
-    expect(fs.existsSync(path.join(ROOT, 'skills'))).toBe(true);
-  });
-
-  it('codex directory exists', () => {
-    expect(fs.existsSync(path.join(ROOT, 'codex'))).toBe(true);
+  it('codex/ directory does not exist', () => {
+    expect(fs.existsSync(path.join(ROOT, 'codex'))).toBe(false);
   });
 });
 
 // ---------------------------------------------------------------------------
-// DW-3.5: Claude Code skill files
+// README
 // ---------------------------------------------------------------------------
 
-describe('test_DW_3_5_skill_files_exist', () => {
-  it('skills directory contains at least one .md file', () => {
-    const skillsDir = path.join(ROOT, 'skills');
-    const files = fs.readdirSync(skillsDir).filter((f) => f.endsWith('.md'));
-    expect(files.length).toBeGreaterThan(0);
-  });
-});
-
-describe('test_DW_3_5_readme_mentions_skills', () => {
-  it('README.md exists', () => {
+describe('README', () => {
+  it('exists', () => {
     expect(fs.existsSync(path.join(ROOT, 'README.md'))).toBe(true);
   });
 
-  it('README.md mentions skill install instructions', () => {
+  it('documents plugin install via claude plugin add', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-    expect(readme.toLowerCase()).toMatch(/skill/);
-    expect(readme.toLowerCase()).toMatch(/install/);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// DW-3.6: Codex plugin placeholder
-// ---------------------------------------------------------------------------
-
-describe('test_DW_3_6_codex_placeholder_exists', () => {
-  it('codex directory contains a README.md', () => {
-    const codexReadme = path.join(ROOT, 'codex', 'README.md');
-    expect(fs.existsSync(codexReadme)).toBe(true);
+    expect(readme).toMatch(/claude plugin add/);
   });
 
-  it('codex README explains placeholder status', () => {
-    const codexReadme = path.join(ROOT, 'codex', 'README.md');
-    const content = fs.readFileSync(codexReadme, 'utf8');
-    expect(content.toLowerCase()).toMatch(/codex/);
-    expect(content.toLowerCase()).toMatch(/plugin|format|support/);
+  it('documents /loopback:setup', () => {
+    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+    expect(readme).toMatch(/\/loopback:setup/);
+  });
+
+  it('does not reference npx', () => {
+    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+    expect(readme).not.toMatch(/npx/);
   });
 });

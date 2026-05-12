@@ -1,38 +1,17 @@
 {
   "name": "loopback-mcp",
   "version": "0.1.0",
-  "description": "MCP server and CLI for Loopback — access threads, reminders, media, and Google integrations from Claude Code and Codex",
+  "private": true,
+  "description": "Loopback MCP plugin for Claude Code — threads, reminders, media, Google Calendar/Gmail/Drive",
   "type": "module",
-  "main": "./dist/server.js",
-  "exports": {
-    ".": "./dist/server.js"
-  },
-  "bin": {
-    "loopback-mcp": "./dist/cli.js"
-  },
-  "files": [
-    "dist",
-    "skills",
-    "codex",
-    "README.md"
-  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [
-    "mcp",
-    "loopback",
-    "claude",
-    "ai",
-    "threads",
-    "reminders"
-  ],
-  "author": "Loopback",
+  "author": "omni-ping",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",

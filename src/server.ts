@@ -25,7 +25,7 @@ export async function startServer(): Promise<void> {
 
   if (!token) {
     process.stderr.write(
-      'loopback-mcp: Not authenticated. Run "npx loopback-mcp login" to sign in.\n',
+      'loopback-mcp: Not authenticated. Run /loopback:login to sign in.\n',
     );
     process.exit(1);
   }

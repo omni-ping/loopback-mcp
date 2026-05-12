@@ -197,7 +197,7 @@ function status(): void {
   if (token) {
     process.stdout.write(`loopback-mcp: Authenticated. Token stored at ${getTokenStoragePath()}\n`);
   } else {
-    process.stdout.write(`loopback-mcp: Not authenticated. Run "npx loopback-mcp login" to sign in.\n`);
+    process.stdout.write(`loopback-mcp: Not authenticated. Run /loopback:login to sign in.\n`);
   }
 }
 
@@ -220,7 +220,7 @@ async function main(): Promise<void> {
     await startServer();
   } else {
     process.stderr.write(`loopback-mcp: Unknown command "${command}"\n`);
-    process.stderr.write('Usage: npx loopback-mcp [login|logout|status]\n');
+    process.stderr.write('Usage: loopback-mcp [login|logout|status]\n');
     process.exit(1);
   }
 }

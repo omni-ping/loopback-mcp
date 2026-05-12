@@ -1,0 +1,24 @@
+{
+  "name": "loopback",
+  "version": "0.1.0",
+  "description": "Access your Loopback account — manage threads, reminders, media, Google Calendar, Gmail, and Drive. Use when the user mentions threads, tasks, reminders, notes, loopback, or wants to manage their personal schedule, notes, or media from Claude Code.",
+  "author": {
+    "name": "omni-ping"
+  },
+  "license": "MIT",
+  "keywords": [
+    "loopback",
+    "threads",
+    "reminders",
+    "mcp",
+    "google-calendar",
+    "gmail",
+    "google-drive"
+  ],
+  "mcpServers": {
+    "loopback": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/cli.js"]
+    }
+  }
+}
